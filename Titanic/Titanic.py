@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
+from xgboost import XGBClassifier
 from sklearn.metrics import accuracy_score
 
 
@@ -41,13 +42,25 @@ X['Embarked'] = X['Embarked'].map({
 # split data, and designate valudation amount
 train_X, val_X, train_y, val_y = train_test_split(X, y, test_size=0.2, random_state=0)
 
-# model
-forest_model = RandomForestClassifier(random_state=0)
-forest_model.fit(train_X, train_y)
+# random forest model
+# forest_model = RandomForestClassifier(random_state=0)
+# forest_model.fit(train_X, train_y)
+
+
+# xgboost model
+xgb_model = XGBClassifier(
+    n_estimators=300,
+    learning_rate=0.1,
+    max_depth=3,
+    random_state=0)
+xgb_model.fit(train_X, train_y)
+
 
 # predictions
-titan_preds = forest_model.predict(val_X)
+titan_preds = xgb_model.predict(val_X)
 print(accuracy_score(val_y, titan_preds))
+
+
 
 
 #
@@ -70,7 +83,7 @@ test_X['Embarked'] = test_X['Embarked'].map({
     'Q': 2
 })
 
-test_y = forest_model.predict(test_X)
+test_y = xgb_model.predict(test_X)
 
 submission = pd.DataFrame({"PassengerId": test_data["PassengerId"], "Survived": test_y})
 

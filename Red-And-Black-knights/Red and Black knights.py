@@ -41,8 +41,9 @@ class Board:
         # self.pieces = []
 
         self.players = [
-            Player(1, "R", Knight),
-            Player(2, "B", Knight),
+            Player(1, "R", Vazir),
+            Player(2, "B", Fers),
+            Player(3, "Y", Knight),
         ]
 
         self.turn = 0
@@ -266,8 +267,8 @@ class Board:
             cmap=ListedColormap([
                 "white",
                 "red",
-                "cyan",
                 "black",
+                "yellow",
                 "grey",
             ]),
             vmin=0,
@@ -611,7 +612,7 @@ class Marzban(Piece):
 # endregion
 
 def main():
-    board = Board(9)
+    board = Board(1001)
     board.play()
 
     print("Find time:", board.find_time)
