@@ -4,6 +4,8 @@ import seaborn as sns
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
+import xgboost
+from xgboost import plot_importance
 from sklearn.metrics import accuracy_score
 
 
@@ -24,6 +26,13 @@ y = titanic_data.Survived
 
 # Get average total age, for passengers with missing age
 X['Age'] = X['Age'].fillna(X['Age'].mean())
+
+# feature engineering
+X['IsChild'] = (X['Age'] < 16).astype(int)
+
+X['FamilySize'] = X['SibSp'] + X['Parch'] + 1
+
+X['IsAlone'] = (X['FamilySize'] == 1).astype(int)
 
 # convert text to numbers for sex
 X['Sex'] = X['Sex'].map({
@@ -68,7 +77,14 @@ test_data = pd.read_csv("test.csv")
 
 test_X = test_data[cols_to_use].copy()
 
-test_X['Age'] = test_X['Age'].fillna(X['Age'].mean())
+test_X['Age'] = test_X['Age'].fillna(test_X['Age'].mean())
+
+# feature engineering
+test_X['IsChild'] = (test_X['Age'] < 16).astype(int)
+
+test_X['FamilySize'] = test_X['SibSp'] + test_X['Parch'] + 1
+
+test_X['IsAlone'] = (test_X['FamilySize'] == 1).astype(int)
 
 # convert text to numbers for sex
 test_X['Sex'] = test_X['Sex'].map({
@@ -90,23 +106,17 @@ submission = pd.DataFrame({"PassengerId": test_data["PassengerId"], "Survived": 
 submission.to_csv("submission.csv", index=False)
 
 
+
+
+plot_importance(xgb_model)
+plt.show()
+
+
+
 """
 ajust values
 new model
 add feature
+
+https://www.kaggle.com/code/ankush87/titanic-top-8-with-xgboost#Model-Training
 """
-
-
-
-# sns.countplot(
-#     data=titanic_data,
-#     x='Embarked',
-#     hue='Survived'
-# )
-
-# sns.regplot(x=titanic_data['SibSp'], y=titanic_data['Survived'])
-
-# plt.show()
-
-
-# missing values age, cabins
