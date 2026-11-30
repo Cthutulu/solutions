@@ -1,15 +1,17 @@
 import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
 from sklearn.model_selection import train_test_split
-from sklearn.ensemble import RandomForestClassifier
-from xgboost import XGBClassifier
-import xgboost
-from xgboost import plot_importance
+from sklearn.ensemble import RandomForestClassifier, VotingClassifier
 from sklearn.metrics import accuracy_score
+from xgboost import XGBClassifier
 
 
-# titanic_data = pd.read_csv("C:/Users/72857/PycharmProjects/solutions/Titanic/train.csv")
+
+# def read_data(train_file="train.csv", test_file="test.csv"):
+#     train_data = pd.read_csv(train_file)
+#     test_data = pd.read_csv(test_file)
+#
+#     return train_data, test_data
+
 titanic_data = pd.read_csv("train.csv")
 
 
@@ -34,6 +36,8 @@ X['FamilySize'] = X['SibSp'] + X['Parch'] + 1
 
 X['IsAlone'] = (X['FamilySize'] == 1).astype(int)
 
+X['HasParentsOrChildren'] = (X['Parch'] > 0).astype(int)
+
 # convert text to numbers for sex
 X['Sex'] = X['Sex'].map({
     'male': 0,
@@ -52,7 +56,11 @@ X['Embarked'] = X['Embarked'].map({
 train_X, val_X, train_y, val_y = train_test_split(X, y, test_size=0.2, random_state=0)
 
 # random forest model
-# forest_model = RandomForestClassifier(random_state=0)
+forest_model = RandomForestClassifier(
+    n_estimators=300,
+    max_depth=3,
+    random_state=0
+)
 # forest_model.fit(train_X, train_y)
 
 
@@ -61,12 +69,23 @@ xgb_model = XGBClassifier(
     n_estimators=300,
     learning_rate=0.1,
     max_depth=3,
-    random_state=0)
-xgb_model.fit(train_X, train_y)
+    random_state=0
+)
+# xgb_model.fit(train_X, train_y)
 
+
+ensemble_model = VotingClassifier(
+    estimators=[
+        ('random_forest', forest_model),
+        ('xgboost', xgb_model)
+    ],
+    voting='soft'
+)
+
+ensemble_model.fit(train_X, train_y)
 
 # predictions
-titan_preds = xgb_model.predict(val_X)
+titan_preds = ensemble_model.predict(val_X)
 print(accuracy_score(val_y, titan_preds))
 
 
@@ -86,6 +105,8 @@ test_X['FamilySize'] = test_X['SibSp'] + test_X['Parch'] + 1
 
 test_X['IsAlone'] = (test_X['FamilySize'] == 1).astype(int)
 
+test_X['HasParentsOrChildren'] = (test_X['Parch'] > 0).astype(int)
+
 # convert text to numbers for sex
 test_X['Sex'] = test_X['Sex'].map({
     'male': 0,
@@ -99,7 +120,7 @@ test_X['Embarked'] = test_X['Embarked'].map({
     'Q': 2
 })
 
-test_y = xgb_model.predict(test_X)
+test_y = ensemble_model.predict(test_X)
 
 submission = pd.DataFrame({"PassengerId": test_data["PassengerId"], "Survived": test_y})
 
@@ -108,8 +129,8 @@ submission.to_csv("submission.csv", index=False)
 
 
 
-plot_importance(xgb_model)
-plt.show()
+# plot_importance(xgb_model)
+# plt.show()
 
 
 
