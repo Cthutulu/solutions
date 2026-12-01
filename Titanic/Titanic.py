@@ -6,12 +6,6 @@ from xgboost import XGBClassifier
 
 
 
-# def read_data(train_file="train.csv", test_file="test.csv"):
-#     train_data = pd.read_csv(train_file)
-#     test_data = pd.read_csv(test_file)
-#
-#     return train_data, test_data
-
 titanic_data = pd.read_csv("train.csv")
 
 
@@ -35,8 +29,6 @@ X['IsChild'] = (X['Age'] < 16).astype(int)
 X['FamilySize'] = X['SibSp'] + X['Parch'] + 1
 
 X['IsAlone'] = (X['FamilySize'] == 1).astype(int)
-
-X['HasParentsOrChildren'] = (X['Parch'] > 0).astype(int)
 
 # convert text to numbers for sex
 X['Sex'] = X['Sex'].map({
@@ -105,8 +97,6 @@ test_X['FamilySize'] = test_X['SibSp'] + test_X['Parch'] + 1
 
 test_X['IsAlone'] = (test_X['FamilySize'] == 1).astype(int)
 
-test_X['HasParentsOrChildren'] = (test_X['Parch'] > 0).astype(int)
-
 # convert text to numbers for sex
 test_X['Sex'] = test_X['Sex'].map({
     'male': 0,
@@ -132,12 +122,30 @@ submission.to_csv("submission.csv", index=False)
 # plot_importance(xgb_model)
 # plt.show()
 
+"""
+change embarked to "one hot encoding"
+ajust paramerters to find sweet spot, 3 choices: trial and error, or multi for() with each value, use a library to do it
+add/change feature
+
+"""
+
 
 
 """
-ajust values
-new model
-add feature
-
 https://www.kaggle.com/code/ankush87/titanic-top-8-with-xgboost#Model-Training
 """
+
+# def read_data(train_file="train.csv", test_file="test.csv"):
+#     train_data = pd.read_csv(train_file)
+#     test_data = pd.read_csv(test_file)
+#
+#     return train_data, test_data
+
+# def missing_values():
+
+# def features():
+
+# save submission():
+
+# def main():
+
