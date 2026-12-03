@@ -3,7 +3,10 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier, VotingClassifier
 from sklearn.metrics import accuracy_score
 from xgboost import XGBClassifier
+from lightgbm import LGBMClassifier
 
+import os
+import sys
 
 
 titanic_data = pd.read_csv("train.csv")
@@ -47,6 +50,13 @@ X['Embarked'] = X['Embarked'].map({
 # split data, and designate valudation amount
 train_X, val_X, train_y, val_y = train_test_split(X, y, test_size=0.2, random_state=0)
 
+# Random Forest parameter options
+n_estimators = [100, 200, 300, 500]
+max_depth = [3, 5, 7, 10, None]
+min_samples_split = [2, 4, 6, 8]
+min_samples_leaf = [1, 2, 4]
+max_features = ["sqrt", "log2"]
+
 # random forest model
 forest_model = RandomForestClassifier(
     n_estimators=300,
@@ -66,10 +76,28 @@ xgb_model = XGBClassifier(
 # xgb_model.fit(train_X, train_y)
 
 
+# lightgbm model
+# lgbm_model = LGBMClassifier(
+#     n_estimators=300,
+#     learning_rate=0.1,
+#     num_leaves=10-50,
+#     max_depth=3-8,
+#     *min_child_samples=,
+#     subsample=0.8,
+#     colsample_bytree=0.2,
+#     *reg_alpha=,
+#     *reg_lambda=,
+#     metric="auc" accuracy,
+#     random_state=0,
+#     n_jobs=-1,
+# )
+
+
 ensemble_model = VotingClassifier(
     estimators=[
         ('random_forest', forest_model),
-        ('xgboost', xgb_model)
+        ('xgboost', xgb_model),
+        # ('lightgbm', lgbm_model)
     ],
     voting='soft'
 )
