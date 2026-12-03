@@ -151,10 +151,14 @@ submission.to_csv("submission.csv", index=False)
 # plt.show()
 
 """
-change embarked to "one hot encoding"
-ajust paramerters to find sweet spot, 3 choices: trial and error, or multi for() with each value, use a library to do it
-add/change feature
+subsample
 
+"""
+
+
+"""
+change embarked to "one hot encoding"
+ajust paramerters to find sweet spot, 3 choices: trial and error, or multi for() with each value, use a library to do i
 """
 
 
