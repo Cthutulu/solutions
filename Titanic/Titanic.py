@@ -50,20 +50,52 @@ X['Embarked'] = X['Embarked'].map({
 # split data, and designate valudation amount
 train_X, val_X, train_y, val_y = train_test_split(X, y, test_size=0.2, random_state=0)
 
-# Random Forest parameter options
-n_estimators = [100, 200, 300, 500]
-max_depth = [3, 5, 7, 10, None]
-min_samples_split = [2, 4, 6, 8]
-min_samples_leaf = [1, 2, 4]
-max_features = ["sqrt", "log2"]
 
-# random forest model
+# Forest Model Testing:
+# Random Forest parameter options
+# n_estimators = [100, 200, 300, 500]
+# max_depth = [3, 5, 7, 10, None]
+# min_samples_split = [2, 4, 6, 8, 10]
+# min_samples_leaf = [1, 2, 3, 4]
+#
+# best_accuracy = 0
+# best_params = {}
+#
+# for ne in n_estimators:
+#     for md in max_depth:
+#         for mss in min_samples_split:
+#             for msl in min_samples_leaf:
+#
+#                 forest_model = RandomForestClassifier(
+#                     n_estimators=ne,
+#                     max_depth=md,
+#                     min_samples_split=mss,
+#                     min_samples_leaf=msl,
+#                     random_state=0,
+#                     n_jobs=-1
+#                 )
+#
+# forest_model = RandomForestClassifier(
+#     **best_params,
+#     random_state=0,
+#     n_jobs=-1
+# )
+#
+# forest_model.fit(train_X, train_y)
+
+
+# Random Forest Model
 forest_model = RandomForestClassifier(
     n_estimators=300,
     max_depth=3,
-    random_state=0
+    min_samples_split=10,
+    min_samples_leaf=1,
+    random_state=0,
+    n_jobs=-1
 )
 # forest_model.fit(train_X, train_y)
+
+
 
 
 # xgboost model
@@ -71,7 +103,11 @@ xgb_model = XGBClassifier(
     n_estimators=300,
     learning_rate=0.1,
     max_depth=3,
-    random_state=0
+    colsample_bytree=0.8,
+    min_child_weight=2,
+    reg_lambda=1,
+    random_state=0,
+    n_jobs=-1
 )
 # xgb_model.fit(train_X, train_y)
 
@@ -180,4 +216,7 @@ https://www.kaggle.com/code/ankush87/titanic-top-8-with-xgboost#Model-Training
 # save submission():
 
 # def main():
+
+
+
 
