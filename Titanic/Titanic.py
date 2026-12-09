@@ -205,15 +205,104 @@ xgb_model = XGBClassifier(
 xgb_model.fit(train_X, train_y)
 
 
+
 # Lightgbm Model Training:
 # lightgbm parameter options
-n_estimators = [100, 200, 300, 500]
-learning_rate = [0.01, 0.05, 0.1, 0.2]
-num_leaves = [10, 20, 30, 40, 50]
-max_depth = [3, 5, 7, 10, None]
-colsample_bytree = [0.4, 0.6, 0.8, 1.0]
-min_child_weight = [1, 2, 3, 5]
-reg_lambda = [0.1, 0.5, 1, 5, 10]
+n_estimators = []
+learning_rate = []
+num_leaves = []
+max_depth = []
+min_child_samples = []
+subsample = []
+colsample_bytree = []
+reg_alpha = []
+reg_lambda = []
+
+# n_estimators = [100, 200, 300, 500]
+# learning_rate = [0.01, 0.05, 0.1, 0.2]
+# num_leaves = [10, 20, 30, 40, 50]
+# max_depth = [3, 5, 7, 10, None]
+# min_child_samples = [10, 20, 30]
+# subsample = [0.6, 0.8, 1.0]
+# colsample_bytree = [0.2, 0.4, 0.6, 0.8, 1.0]
+# reg_alpha = [0, 0.5, 1]
+# reg_lambda = [0.1, 0.5, 1, 5, 10]
+
+
+best_accuracy = 0
+best_params = {}
+
+for ne in n_estimators:
+    for lr in learning_rate:
+        for nl in num_leaves:
+            for md in max_depth:
+                for mcs in min_child_samples:
+                    for s in subsample:
+                        for cb in colsample_bytree:
+                            for ra in reg_alpha:
+                                for rl in reg_lambda:
+
+                                    lgbm_model = LGBMClassifier(
+                                        n_estimators=ne,
+                                        learning_rate=lr,
+                                        num_leaves=nl,
+                                        max_depth=md,
+                                        min_child_samples=mcs,
+                                        subsample=s,
+                                        colsample_bytree=cb,
+                                        reg_alpha=ra,
+                                        reg_lambda=rl,
+                                        random_state=0,
+                                        n_jobs=-1,
+                                        verbosity=-1
+                                    )
+
+                                    lgbm_model.fit(train_X, train_y)
+
+                                    preds = lgbm_model.predict(val_X)
+
+                                    accuracy = accuracy_score(val_y, preds)
+
+                                    print(
+                                        f"tested: n_estimators={ne}, "
+                                        f"learning_rate={lr}, "
+                                        f"num_leaves={nl}, "
+                                        f"max_depth={md}, "
+                                        f"min_child_samples={mcs}, "
+                                        f"subsample={s}, "
+                                        f"colsample_bytree={cb}, "
+                                        f"reg_alpha={ra}, "
+                                        f"reg_lambda={rl}, "
+                                        f"Accuracy: {accuracy:.4f}"
+                                    )
+
+                                    if accuracy > best_accuracy:
+                                        best_accuracy = accuracy
+                                        best_params = {
+                                            'n_estimators': ne,
+                                            'learning_rate': lr,
+                                            'num_leaves': nl,
+                                            'max_depth': md,
+                                            'min_child_samples': mcs,
+                                            'subsample': s,
+                                            'colsample_bytree': cb,
+                                            'reg_alpha': ra,
+                                            'reg_lambda': rl,
+                                        }
+
+print("Best accuracy:", best_accuracy)
+print("Best parameters:", best_params)
+
+lgbm_model = LGBMClassifier(
+    **best_params,
+    random_state=0,
+    n_jobs=-1,
+    verbosity=-1
+)
+lgbm_model.fit(train_X, train_y)
+
+
+
 # lightgbm model
 # lgbm_model = LGBMClassifier(
 #     n_estimators=300,
@@ -225,9 +314,8 @@ reg_lambda = [0.1, 0.5, 1, 5, 10]
 #     colsample_bytree=0.2,
 #     *reg_alpha=,
 #     *reg_lambda=,
-#     metric="auc" accuracy,
 #     random_state=0,
-#     n_jobs=-1,
+#     n_jobs=-1
 # )
 
 
@@ -235,7 +323,7 @@ ensemble_model = VotingClassifier(
     estimators=[
         ('random_forest', forest_model),
         ('xgboost', xgb_model),
-        # ('lightgbm', lgbm_model)
+        ('lightgbm', lgbm_model)
     ],
     voting='soft'
 )
