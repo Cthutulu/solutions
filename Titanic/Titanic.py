@@ -5,9 +5,6 @@ from sklearn.metrics import accuracy_score
 from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
 
-import os
-import sys
-
 
 titanic_data = pd.read_csv("train.csv")
 
@@ -40,11 +37,13 @@ X['Sex'] = X['Sex'].map({
 })
 
 # convert text to numbers for embarked
-X['Embarked'] = X['Embarked'].map({
-    'S': 0,
-    'C': 1,
-    'Q': 2
-})
+# X['Embarked'] = X['Embarked'].map({
+#     'S': 0,
+#     'C': 1,
+#     'Q': 2
+# })
+X['Embarked'] = X['Embarked'].fillna(X['Embarked'].mode()[0])
+X = pd.get_dummies(X, columns=['Embarked'], dtype=int)
 
 
 # split data, and designate valudation amount
@@ -311,6 +310,7 @@ lgbm_model = LGBMClassifier(
     max_depth=6,
     min_child_samples=20,
     subsample=0.5,
+    subsample_freq=1,
     colsample_bytree=0.4,
     reg_alpha=0.5,
     reg_lambda=1,
@@ -359,11 +359,14 @@ test_X['Sex'] = test_X['Sex'].map({
 })
 
 # convert text to numbers for embarked
-test_X['Embarked'] = test_X['Embarked'].map({
-    'S': 0,
-    'C': 1,
-    'Q': 2
-})
+# test_X['Embarked'] = test_X['Embarked'].map({
+#     'S': 0,
+#     'C': 1,
+#     'Q': 2
+# })
+test_X['Embarked'] = test_X['Embarked'].fillna(titanic_data['Embarked'].mode()[0])
+
+test_X = pd.get_dummies(test_X, columns=['Embarked'], dtype=int)
 
 test_y = ensemble_model.predict(test_X)
 
