@@ -100,6 +100,197 @@ def encode_features(df):
     return df
 
 
+def prepare_features(df, target_column, cols_to_use=None):
+
+
+    y = df[target_column]
+
+    if cols_to_use is None:
+        cols_to_use = df.columns.drop(target_column)
+
+    X = df[cols_to_use].copy()
+
+    return X,y
+
+
+def split_data(X, y, test_size, random_state):
+
+    train_X, val_X, train_y, val_y = train_test_split(X, y, test_size=test_size, random_state=random_state)
+
+    return train_X, val_X, train_y, val_y
+
+
+def create_random_forest(train_X=None, train_y=None, val_X=None, val_y=None):
+
+    # Forest Model Testing:
+    # Random Forest parameter options
+    # n_estimators = [100, 200, 300, 500]
+    # max_depth = [3, 5, 7, 10, None]
+    # min_samples_split = [2, 4, 6, 8, 10]
+    # min_samples_leaf = [1, 2, 3, 4]
+    #
+    # best_accuracy = 0
+    # best_params = {}
+    #
+    # for ne in n_estimators:
+    #     for md in max_depth:
+    #         for mss in min_samples_split:
+    #             for msl in min_samples_leaf:
+    #
+    #                 forest_model = RandomForestClassifier(
+    #                     n_estimators=ne,
+    #                     max_depth=md,
+    #                     min_samples_split=mss,
+    #                     min_samples_leaf=msl,
+    #                     random_state=0,
+    #                     n_jobs=-1
+    #                 )
+    #
+    #                 forest_model.fit(train_X, train_y)
+    #
+    #                 preds = forest_model.predict(val_X)
+    #
+    #                 accuracy = accuracy_score(val_y, preds)
+    #
+    #                 print(
+    #                             f"Tested: n_estimators={ne}, "
+    #                             f"max_depth={md}, "
+    #                             f"min_samples_split={mss}, "
+    #                             f"min_samples_leaf={msl},"
+    #                             f"Accuracy: {accuracy:.4f}"
+    #                         )
+    #
+    #                 if accuracy > best_accuracy:
+    #                     best_accuracy = accuracy
+    #                     best_params = {
+    #                         'n_estimators': ne,
+    #                         'max_depth': md,
+    #                         'min_samples_split': mss,
+    #                         'min_samples_leaf': msl,
+    #                     }
+    #
+    # print("Best accuracy:", best_accuracy)
+    # print("Best parameters:", best_params)
+    #
+    # forest_model = RandomForestClassifier(
+    #     **best_params,
+    #     random_state=0,
+    #     n_jobs=-1
+    # )
+    #
+    # forest_model.fit(train_X, train_y)
+
+
+    # Random Forest Model
+    forest_model = RandomForestClassifier(
+        n_estimators=300,
+        max_depth=3,
+        min_samples_split=10,
+        min_samples_leaf=1,
+        random_state=0,
+        n_jobs=-1
+    )
+
+    return forest_model
+
+
+def create_xgboost(train_X=None, train_y=None, val_X=None, val_y=None):
+
+
+    # XGBoost Model Training:
+    # xgboost parameter options
+    # n_estimators = [100, 200, 300, 500]
+    # learning_rate = [0.01, 0.05, 0.1, 0.2]
+    # max_depth = [3, 5, 7, 10, None]
+    # colsample_bytree = [0.4, 0.6, 0.8, 1.0]
+    # min_child_weight = [1, 2, 3, 5]
+    # reg_lambda = [0.1, 0.5, 1, 5, 10]
+    #
+    # best_accuracy = 0
+    # best_params = {}
+    #
+    # for ne in n_estimators:
+    #     for lr in learning_rate:
+    #         for md in max_depth:
+    #             for cb in colsample_bytree:
+    #                 for mcw in min_child_weight:
+    #                     for rl in reg_lambda:
+    #
+    #                         xgb_model = XGBClassifier(
+    #                             n_estimators=ne,
+    #                             learning_rate=lr,
+    #                             max_depth=md,
+    #                             colsample_bytree=cb,
+    #                             min_child_weight=mcw,
+    #                             reg_lambda=rl,
+    #                             random_state=0,
+    #                             n_jobs=-1
+    #                         )
+    #
+    #                         xgb_model.fit(train_X, train_y)
+    #
+    #                         preds = xgb_model.predict(val_X)
+    #
+    #                         accuracy = accuracy_score(val_y, preds)
+    #
+    #                         print(
+    #                             f"Tested: n_estimators={ne}, "
+    #                             f"learning_rate={lr}, "
+    #                             f"max_depth={md}, "
+    #                             f"colsample_bytree={cb}, "
+    #                             f"min_child_weight={mcw}, "
+    #                             f"reg_lambda={rl} "
+    #                             f"Accuracy: {accuracy:.4f}"
+    #                         )
+    #
+    #                         if accuracy > best_accuracy:
+    #                             best_accuracy = accuracy
+    #                             best_params = {
+    #                                 'n_estimators': ne,
+    #                                 'learning_rate': lr,
+    #                                 'max_depth': md,
+    #                                 'colsample_bytree': cb,
+    #                                 'min_child_weight': mcw,
+    #                                 'reg_lambda': rl
+    #                             }
+    #
+    # print("Best accuracy:", best_accuracy)
+    # print("Best parameters:", best_params)
+    #
+    # xgb_model = XGBClassifier(
+    #     **best_params,
+    #     random_state=0,
+    #     n_jobs=-1
+    # )
+    #
+    # xgb_model.fit(train_X, train_y)
+
+
+    # xgboost model
+    xgb_model = XGBClassifier(
+        n_estimators=100,
+        learning_rate=0.1,
+        max_depth=7,
+        colsample_bytree=0.4,
+        min_child_weight=1,
+        reg_lambda=5,
+        random_state=0,
+        n_jobs=-1
+    )
+
+    return xgb_model
+
+
+def create_lightgbm(train_X=None, train_y=None, val_X=None, val_y=None):
+    pass
+
+
+
+
+
+
+
+
 def main():
 
     # Read data
@@ -124,203 +315,51 @@ def main():
     df_train = encode_features(df_train)
     df_test = encode_features(df_test)
 
+    X, y = prepare_features(
+        df_train,
+        target_column="survived",
+        cols_to_use=[
+            "Pclass",
+            "sex",
+            "Age",
+            "Fare",
+            "Parch",
+            "Sibsp",
+            "IsChild",
+            "Familysize",
+            "IsAlone",
+            "Embarked_C",
+            "Embarked_Q",
+            "Embarked_S"
+        ]
+    )
+
+    train_X, val_X, train_y, val_y = split_data(X, y, test_size=0.2, random_state=0)
+
+    # Models
+    # Random forest parameter testing
+    # forest_model = create_random_forest(train_X, train_y, val_X, val_y)
+    # random forest normal
+    forest_model = create_random_forest()
+
+    # xgboost parameter testing
+    # xgb_model = create_xgboost(train_X, train_y, val_X, val_y)
+    # xgboost normal
+    xgb_model = create_xgboost()
+
+
+
+
+
+
+
+
 if __name__ == "__main__":
     main()
 
 
-# # X data to use Pclass, sex, age, fare, parch, SibSp
-# # y survived
-# cols_to_use = ['Pclass', 'Sex', 'Age', 'Fare', 'Parch', 'SibSp', 'Embarked']
-# X = titanic_data[cols_to_use].copy()
-#
-# y = titanic_data.Survived
-#
-#
-# # Get average total age, for passengers with missing age
-# X['Age'] = X['Age'].fillna(X['Age'].mean())
-#
-# # feature engineering
-# X['IsChild'] = (X['Age'] < 16).astype(int)
-#
-# X['FamilySize'] = X['SibSp'] + X['Parch'] + 1
-#
-# X['IsAlone'] = (X['FamilySize'] == 1).astype(int)
-#
-# # convert text to numbers for sex
-# X['Sex'] = X['Sex'].map({
-#     'male': 0,
-#     'female': 1
-# })
-#
-# # convert text to numbers for embarked
-# # X['Embarked'] = X['Embarked'].map({
-# #     'S': 0,
-# #     'C': 1,
-# #     'Q': 2
-# # })
-# X['Embarked'] = X['Embarked'].fillna(X['Embarked'].mode()[0])
-# X = pd.get_dummies(X, columns=['Embarked'], dtype=int)
-#
-#
-# # split data, and designate valudation amount
-# train_X, val_X, train_y, val_y = train_test_split(X, y, test_size=0.2, random_state=0)
-#
-#
-# # Forest Model Testing:
-# # Random Forest parameter options
-# # n_estimators = [100, 200, 300, 500]
-# # max_depth = [3, 5, 7, 10, None]
-# # min_samples_split = [2, 4, 6, 8, 10]
-# # min_samples_leaf = [1, 2, 3, 4]
-# #
-# # best_accuracy = 0
-# # best_params = {}
-# #
-# # for ne in n_estimators:
-# #     for md in max_depth:
-# #         for mss in min_samples_split:
-# #             for msl in min_samples_leaf:
-# #
-# #                 forest_model = RandomForestClassifier(
-# #                     n_estimators=ne,
-# #                     max_depth=md,
-# #                     min_samples_split=mss,
-# #                     min_samples_leaf=msl,
-# #                     random_state=0,
-# #                     n_jobs=-1
-# #                 )
-# #
-# #                 forest_model.fit(train_X, train_y)
-# #
-# #                 preds = forest_model.predict(val_X)
-# #
-# #                 accuracy = accuracy_score(val_y, preds)
-# #
-# #                 print(
-# #                             f"Tested: n_estimators={ne}, "
-# #                             f"max_depth={md}, "
-# #                             f"min_samples_split={mss}, "
-# #                             f"min_samples_leaf={msl},"
-# #                             f"Accuracy: {accuracy:.4f}"
-# #                         )
-# #
-# #                 if accuracy > best_accuracy:
-# #                     best_accuracy = accuracy
-# #                     best_params = {
-# #                         'n_estimators': ne,
-# #                         'max_depth': md,
-# #                         'min_samples_split': mss,
-# #                         'min_samples_leaf': msl,
-# #                     }
-# #
-# # print("Best accuracy:", best_accuracy)
-# # print("Best parameters:", best_params)
-# #
-# # forest_model = RandomForestClassifier(
-# #     **best_params,
-# #     random_state=0,
-# #     n_jobs=-1
-# # )
-# #
-# # forest_model.fit(train_X, train_y)
-#
-#
-# # Random Forest Model
-# forest_model = RandomForestClassifier(
-#     n_estimators=300,
-#     max_depth=3,
-#     min_samples_split=10,
-#     min_samples_leaf=1,
-#     random_state=0,
-#     n_jobs=-1
-# )
-# # forest_model.fit(train_X, train_y)
-#
-#
-#
-# # XGBoost Model Training:
-# # xgboost parameter options
-# # n_estimators = [100, 200, 300, 500]
-# # learning_rate = [0.01, 0.05, 0.1, 0.2]
-# # max_depth = [3, 5, 7, 10, None]
-# # colsample_bytree = [0.4, 0.6, 0.8, 1.0]
-# # min_child_weight = [1, 2, 3, 5]
-# # reg_lambda = [0.1, 0.5, 1, 5, 10]
-# #
-# # best_accuracy = 0
-# # best_params = {}
-# #
-# # for ne in n_estimators:
-# #     for lr in learning_rate:
-# #         for md in max_depth:
-# #             for cb in colsample_bytree:
-# #                 for mcw in min_child_weight:
-# #                     for rl in reg_lambda:
-# #
-# #                         xgb_model = XGBClassifier(
-# #                             n_estimators=ne,
-# #                             learning_rate=lr,
-# #                             max_depth=md,
-# #                             colsample_bytree=cb,
-# #                             min_child_weight=mcw,
-# #                             reg_lambda=rl,
-# #                             random_state=0,
-# #                             n_jobs=-1
-# #                         )
-# #
-# #                         xgb_model.fit(train_X, train_y)
-# #
-# #                         preds = xgb_model.predict(val_X)
-# #
-# #                         accuracy = accuracy_score(val_y, preds)
-# #
-# #                         print(
-# #                             f"Tested: n_estimators={ne}, "
-# #                             f"learning_rate={lr}, "
-# #                             f"max_depth={md}, "
-# #                             f"colsample_bytree={cb}, "
-# #                             f"min_child_weight={mcw}, "
-# #                             f"reg_lambda={rl} "
-# #                             f"Accuracy: {accuracy:.4f}"
-# #                         )
-# #
-# #                         if accuracy > best_accuracy:
-# #                             best_accuracy = accuracy
-# #                             best_params = {
-# #                                 'n_estimators': ne,
-# #                                 'learning_rate': lr,
-# #                                 'max_depth': md,
-# #                                 'colsample_bytree': cb,
-# #                                 'min_child_weight': mcw,
-# #                                 'reg_lambda': rl
-# #                             }
-# #
-# # print("Best accuracy:", best_accuracy)
-# # print("Best parameters:", best_params)
-# #
-# # xgb_model = XGBClassifier(
-# #     **best_params,
-# #     random_state=0,
-# #     n_jobs=-1
-# # )
-# #
-# # xgb_model.fit(train_X, train_y)
-#
-# # xgboost model
-# xgb_model = XGBClassifier(
-#     n_estimators=100,
-#     learning_rate=0.1,
-#     max_depth=7,
-#     colsample_bytree=0.4,
-#     min_child_weight=1,
-#     reg_lambda=5,
-#     random_state=0,
-#     n_jobs=-1
-# )
-# xgb_model.fit(train_X, train_y)
-#
-#
-#
+
+
 # # Lightgbm Model Training:
 # # lightgbm parameter options
 # # n_estimators = [150, 200, 250, 300]
